@@ -20,6 +20,7 @@
   <a href="https://youtu.be/SRAsWpbUQXw"><strong>Watch the video</strong></a> &middot;
   <a href="#features">Features</a> &middot;
   <a href="#quick-start">Quick start</a> &middot;
+  <a href="#roms-and-disk-images-used">ROM versions</a> &middot;
   <a href="#included-glb-viewer">GLB viewer</a> &middot;
   <a href="https://github.com/luispaolino/KI-Viewer/issues">Feedback</a>
 </p>
@@ -58,6 +59,8 @@ ROMs, CHDs, extracted game libraries and stage checkpoints are not included. The
 4. Choose a game and an asset category above **Library**, then select an entry to explore it.
 
 The folder picker detects which games are available; **it does not extract the asset library automatically**. Some capture-based preparation steps require local traces or checkpoints. See the [build and preparation notes](docs/source-package.md) before setting up a fresh checkout.
+
+**If the app opens but the Library stays empty after Reload:** the Windows ZIP does not include or automatically create `library/`. Recognized ROMs by themselves are not enough to display assets in version 1.0. A missing or incomplete prepared library can produce an empty list even when the ROM version is correct. If the games folder is rejected instead, check the [exact ROM revisions and layout](#roms-and-disk-images-used) below, including both the arcade ROM ZIP and its CHD.
 
 For the standalone GLB viewer, open **GLBViewer.html** in a modern browser or run **GLBViewer.exe** on Windows, then drop a `.glb` into the viewer. It runs locally without ROMs, an asset library or a server.
 
@@ -119,6 +122,58 @@ The viewer works offline and does not upload your files. It accepts self-contain
 | Killer Instinct Gold | 11 | 13 | Original 3D geometry and effects |
 
 Arcade preparation uses the supported KI/KI2 boot and disk revisions. Gold uses **USA Rev B**, including `.z64`, `.v64` and `.n64` byte orders or a ZIP containing the ROM. [Source layouts and import commands](docs/usage.md#rebuild) describe the expected files.
+
+## ROMs and disk images used
+
+These are the actual files used to prepare and test the current library. The arcade ROM ZIP and hard-disk image are separate inputs: having the CHD alone is not enough.
+
+| Game | ROM archive used | Specific revision / boot ROM | Hard-disk image used |
+| --- | --- | --- | --- |
+| Killer Instinct (arcade, MAME set `kinst`) | `kinst.zip` | **Boot v1.5d** — `ki-l15d.u98` | `kinst/kinst.chd` |
+| Killer Instinct 2 (arcade, MAME set `kinst2`) | `kinst2.zip` | **Boot v1.4** — `ki2-l14.u98` | `kinst2/kinst2.chd` |
+| Killer Instinct Gold (Nintendo 64) | `Killer Instinct Gold (USA) (Rev B).zip` | **USA Rev B** — the archive used contains `Killer Instinct Gold (USA) (Rev B).n64` | Not used; this is a cartridge ROM |
+
+The arcade ZIPs must also contain their sound ROMs:
+
+- **KI:** `u10-l1`, `u11-l1`, `u12-l1`, `u13-l1`, `u33-l1`, `u34-l1`, `u35-l1`, `u36-l1`.
+- **KI2:** `ki2_l1.u10`, `ki2_l1.u11`, `ki2_l1.u12`, `ki2_l1.u13`, `ki2_l1.u33`, `ki2_l1.u34`, `ki2_l1.u35`, `ki2_l1.u36`.
+
+Each listed arcade boot/sound ROM is **524,288 bytes (512 KiB)**. The Gold cartridge is **12,582,912 bytes (12 MiB)** before ZIP compression. The actual Gold `.n64` file used has a byte-swapped header; the importer detects byte order from the contents rather than relying on the filename extension.
+
+Use this layout inside the folder selected in the inspector:
+
+```text
+Game/
+├── kinst.zip
+├── kinst/
+│   └── kinst.chd
+├── kinst2.zip
+├── kinst2/
+│   └── kinst2.chd
+└── Killer Instinct Gold (USA) (Rev B).zip
+```
+
+The detector also accepts each CHD beside its corresponding ZIP. Extracted arcade boot/sound files can be in the selected folder or its `kinst` / `kinst2` subfolder. Keep the arcade ZIP names and boot/sound filenames as listed above; renaming a different revision does not make it compatible. Gold can be an uncompressed `.n64`, `.z64` or `.v64` file, or a ZIP containing it, in the selected folder or a `kigold` subfolder. Gold filenames may vary; the detector checks the cartridge contents and byte order. The archive's name alone does not establish compatibility.
+
+<details>
+<summary><strong>Exact revision checksums (SHA-1)</strong></summary>
+
+| Input | SHA-1 |
+| --- | --- |
+| KI boot `ki-l15d.u98` | `607394d4ba1713f38c2cb5159303cace9cde991e` |
+| KI disk `kinst.chd` — internal CHD SHA-1 | `81d833236e994528d1482979261401b198d1ca53` |
+| KI2 boot `ki2-l14.u98` | `aa7a2a9d72a47dd0ea2ee7b2776b79288060b179` |
+| KI2 disk `kinst2.chd` — internal CHD SHA-1 | `e7c9291b4648eae0012ea0cc230731ed4987d1d5` |
+| Gold `.n64` file actually used — byte-swapped contents | `291f62378dc3d378d443d649689cfcbf43382174` |
+| Gold cartridge normalized to big-endian `.z64` byte order | `aaeb492b1e538af65a3544a97240675ef438a04f` |
+
+For arcade disks, compare the **SHA1** shown by `chdman info -i <file.chd>` with the internal CHD values above; hashing the compressed `.chd` file itself produces a different value. The local KI image used CHD format v5 and KI2 used v4. These are container formats, separate from the boot/game revisions.
+
+For uncompressed boot ROMs or the exact Gold `.n64` file above, PowerShell can calculate a file hash with `Get-FileHash -Algorithm SHA1 -LiteralPath <file>`. Other supported Gold byte orders have a different physical file hash but must match the normalized cartridge hash after conversion. ZIP container hashes are not used to identify the game revision.
+
+</details>
+
+These names, sizes and hashes identify the source inputs; they do not provide the missing asset library. ROMs, disks and the prepared library are not distributed with the project.
 
 ## Controls
 
