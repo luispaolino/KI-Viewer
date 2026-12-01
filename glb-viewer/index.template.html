@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KI GLB Viewer · Version 1.0</title>
+  <link rel="icon" href="__ICON__">
+  <style>__CSS__</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="__ICON__" alt="KI"><strong>GLB VIEWER</strong><span class="version">1.0</span></div>
+    <span id="filename">Stage &amp; model preview</span>
+    <button id="open" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2-3h8v5M3 7v13h16l3-11H7L3 20"/></svg>Open GLB</button>
+    <input id="file" type="file" accept=".glb,model/gltf-binary" hidden>
+  </header>
+  <main>
+    <aside class="animation-panel">
+      <h2>Animations <span id="clip-count" class="badge">0</span></h2>
+      <div id="clips" role="listbox" aria-label="Animations"><p class="muted">Open a GLB to see its animation clips.</p></div>
+      <p class="list-hint">↑ / ↓ to select and play</p>
+    </aside>
+    <section class="center" aria-label="3D viewer">
+      <div id="viewport">
+        <canvas id="canvas" aria-label="Interactive GLB preview" tabindex="0"></canvas>
+        <div id="empty">
+          <svg viewBox="0 0 80 80" aria-hidden="true"><path d="m40 8 28 16v32L40 72 12 56V24Zm0 0v32m28-16L40 40 12 24m28 16v32"/></svg>
+          <h1>Open a GLB file</h1>
+          <p>Drop an exported stage here, or choose <b>Open GLB</b>.</p>
+          <span>Textures · lighting · animation</span>
+        </div>
+        <div id="loading" role="status" hidden><span class="spinner"></span><span id="loading-text">Opening GLB…</span></div>
+        <div id="drop-overlay" hidden>Drop GLB to open</div>
+        <div id="view-label" hidden>Original stage camera</div>
+        <div id="error" role="alert" hidden></div>
+      </div>
+      <div class="transport">
+        <div class="transport-top">
+          <button id="play" class="icon-button" aria-label="Play animation" title="Play / pause (Space)" disabled></button>
+          <button id="restart" class="icon-button" aria-label="Restart animation" title="Restart animation" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 7M5 3v6h6"/></svg></button>
+          <input id="timeline" type="range" min="0" max="1" step="0.001" value="0" aria-label="Animation timeline" disabled>
+          <output id="time">0.00 / 0.00 s</output>
+        </div>
+        <p id="mouse-help">Left drag: orbit &nbsp;·&nbsp; Middle / right drag: pan &nbsp;·&nbsp; Wheel: dolly &nbsp;·&nbsp; Space: play / pause</p>
+      </div>
+    </section>
+    <aside class="inspector">
+      <h2>Inspector</h2>
+      <label class="field">Resolution<select id="resolution"><option value="0">Free View</option><option value="1">Native · 320 × 240</option><option value="2">Native x 2 · 640 × 480</option><option value="4">Native x 4 · 1280 × 960</option></select></label>
+      <label class="field">Camera<select id="camera" disabled><option value="free">Free camera</option></select></label>
+      <label class="field">Lighting<select id="lighting" disabled><option value="file">From file</option><option value="studio">Studio lighting</option></select></label>
+      <label class="field">Background<select id="background"><option value="#101318">Charcoal</option><option value="#000000">Black</option><option value="#707780">Gray</option><option value="checker">Checkerboard</option></select></label>
+      <label class="check"><input id="wireframe" type="checkbox" disabled>Wireframe</label>
+      <label class="check"><input id="effects" type="checkbox" checked disabled>Sky &amp; screen effects</label>
+      <div class="section-title">Playback</div>
+      <label class="field">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <label class="check"><input id="loop" type="checkbox" checked>Loop animation</label>
+      <div class="section-title">File contents</div>
+      <dl id="stats"><dt>Meshes</dt><dd>—</dd><dt>Textures</dt><dd>—</dd><dt>Materials</dt><dd>—</dd><dt>Lights</dt><dd>—</dd></dl>
+      <p id="source-note" class="muted">Open a self-contained GLB. Files stay on this computer.</p>
+      <div class="section-title">Textures <span id="texture-count" class="badge">0</span></div>
+      <div id="textures"><p class="muted">Embedded texture previews appear here.</p></div>
+    </aside>
+  </main>
+  <footer><span id="status" role="status">Ready · Open GLB or press Ctrl+O</span><span id="fps"></span><span>OFFLINE VIEWER</span></footer>
+  <script>__JS__</script>
+</body>
+</html>

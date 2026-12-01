@@ -1,0 +1,17 @@
+The live Gold stage renderer uses the unmodified ParaLLEl N64 libretro core.
+
+Version reported by this binary: 1.0 9846ba3
+SHA256: 53d9822c9d6010881bcc7626c16b32218564237ceaaf7030ac70bb9f69b51ce8
+Binary source: https://buildbot.libretro.com/nightly/windows/x86_64/latest/parallel_n64_libretro.dll.zip
+Corresponding source: https://github.com/libretro/parallel-n64/tree/9846ba3
+Source archive: https://github.com/libretro/parallel-n64/archive/9846ba3.tar.gz
+
+Mupen64Plus and libretro contributors retain their copyrights. See the
+upstream CORE-LICENSES.txt, RSP-HLE-LICENSES.txt, RSP-CXD4-COPYING.txt, and
+GPL-2.0.txt included here, and the source tree for component notices.
+
+The live viewer uses GLideN64 GPU rendering and the HLE RSP plugin. Offline
+asset preparation and reference tests also use Angrylion software rendering. Game
+assets and stage entry points are generated locally from the user's ROM.
+The supplied game ZIP and ROM are never changed. No game ROM is supplied
+by this third-party component.

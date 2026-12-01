@@ -1,0 +1,8 @@
+{
+  "name": "ki-glb-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "build": "node ../tools/build-glb-viewer.cjs" },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.27.0", "playwright-core": "1.58.2" }
+}

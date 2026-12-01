@@ -1,0 +1,29 @@
+--- a/DCSDecoder/DCSDecoderZipLoader.cpp
++++ b/DCSDecoder/DCSDecoderZipLoader.cpp
+@@ -116,6 +116,26 @@
+ 		}
+ 	}
+ 
++	// KI uses the same eight logical sound-ROM banks under arcade labels.
++	const char *ki[2][8] = {
++		{"u10-l1", "u11-l1", "u12-l1", "u13-l1", "u33-l1", "u34-l1", "u35-l1", "u36-l1"},
++		{"ki2_l1.u10", "ki2_l1.u11", "ki2_l1.u12", "ki2_l1.u13", "ki2_l1.u33", "ki2_l1.u34", "ki2_l1.u35", "ki2_l1.u36"}
++	};
++	for (auto &set : ki) {
++		ZipFileData *matched[8] = {};
++		for (int i = 0; i < 8; ++i)
++			for (auto &rd : romData)
++				if (_stricmp(rd.filename.c_str(), set[i]) == 0 && rd.dataSize == 0x80000)
++					matched[i] = &rd;
++		int n = 0;
++		for (; n < 8 && matched[n] != nullptr; ++n) {}
++		if (n == 8) {
++			for (int i = 0; i < 8; ++i)
++				AddROM(i + 2, matched[i]->data.get(), matched[i]->dataSize);
++			return ZipLoadStatus::Success;
++		}
++	}
++
+ 	// Try to identify ROM file U2.  This is the file that contains the DCS decoder
+ 	// program along with the index of the other ROMs, so it's necessarily present
+ 	// in all versions of all games.  This file always contains loadable ADSP-2015
