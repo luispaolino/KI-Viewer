@@ -63,8 +63,16 @@ The following directories are deliberately excluded from Git and source ZIPs:
 - `release/`, `output/`, and `Exports/`: source archives and generated media.
 - `node_modules/` and Python caches: installed dependencies and bytecode.
 
-The normal Windows build still uses `Game/KIViewer.ico` when it exists, so a
-local original-title icon can be retained without publishing game artwork.
+Both launchers use `Game/KIViewer.ico` when it exists. To keep the original
+icon when packaging from a clean checkout, point the build at your local copy.
+
+```powershell
+./tools/package-release.ps1 -IconPath 'D:\My games\KIViewer.ico'
+```
+
+The same option works with `./build.ps1`. The compiler embeds the icon in the
+executables. The ICO file stays outside Git and the source ZIP. Without an
+icon the build uses the Windows default and the packaging script warns you.
 
 ## Export and verify the source
 

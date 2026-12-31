@@ -1,8 +1,18 @@
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [string]$IconPath)
 $ErrorActionPreference = 'Stop'
+if ($IconPath) {
+    if ($SkipBuild) { throw 'Embedding an icon requires a rebuild. Omit -SkipBuild.' }
+    $IconPath = (Resolve-Path -LiteralPath $IconPath).Path
+    if (!(Test-Path -LiteralPath $IconPath -PathType Leaf)) { throw 'Choose an .ico file for -IconPath.' }
+}
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 Set-Location $root
-if (-not $SkipBuild) { & (Join-Path $root 'build.ps1') }
+if (-not $SkipBuild) {
+    if (!$IconPath -and !(Test-Path -LiteralPath 'Game/KIViewer.ico' -PathType Leaf)) {
+        Write-Warning 'Both launchers will use the default Windows icon. Supply -IconPath to include the KI Viewer icon.'
+    }
+    & (Join-Path $root 'build.ps1') -IconPath $IconPath
+}
 
 $release = Join-Path $root 'release'
 New-Item -ItemType Directory -Path $release -Force | Out-Null
