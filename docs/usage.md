@@ -1,12 +1,18 @@
 # KI Viewer usage and technical reference
 
-**Version 1.0 · Developed by RatonMalo.** A Windows viewer for the sprites, animations, stages, graphics, videos, and music in **Killer Instinct**, **Killer Instinct 2**, and **Killer Instinct Gold**.
+**Version 1.1 · Developed by RatonMalo.** A Windows viewer for the sprites, animations, stages, graphics, videos, and music in **Killer Instinct**, **Killer Instinct 2**, and **Killer Instinct Gold**.
 
-This source tree does not include ROMs, disk images, extracted game assets, or runtime executables. On Windows, run `./build.ps1` to compile the viewers, then run **`dist/KIViewer.exe`**. Asset browsing uses a private local `library/` prepared from your games in `Game/`. Building the application does not prepare that library automatically. The standalone GLB viewer works without game files.
+Extract the Windows package and run **KIViewer.exe**. For a source checkout, see [build instructions](source-package.md) for the CHD reader and run `./build.ps1`, then **`dist/KIViewer.exe`**. This source tree excludes game files, extracted assets and runtime executables.
 
 See [clean-checkout build and source packaging](source-package.md) and [third-party components](../THIRD_PARTY.md). `./tools/export-source.ps1` creates the source-only upload ZIP under `release/`; it excludes local ROMs, media, caches, binaries and installed dependencies. Keep `Game/`, `library/`, and `work/` local.
 
-In **Inspector > Settings**, click **Choose games folder...** to select the directory containing your ROMs. The path is remembered for the next launch. KI and KI2 use `kinst.zip` / `kinst2.zip` with each game's CHD either in its matching subfolder or beside the ZIP; extracted boot and sound ROMs in the root or matching game subfolder also work. Gold accepts the supported USA Rev B `.z64`, `.v64`, `.n64`, or a ZIP containing one of these, in the selected folder or its `kigold` subfolder. The viewer detects the available games and uses their existing prepared assets in `library/`; selecting the ROM folder does not move or rebuild that asset cache. An empty or unsupported folder leaves the previous selection intact. **Reload library** rescans the selected folder after adding or moving ROMs.
+## Open a game
+
+Click **Open game file...**, press **Ctrl+O**, or drop a file onto the viewer. Open either the arcade ZIP or its CHD. If the second file is elsewhere, select it when asked. Gold accepts the USA Rev B cartridge in `.z64`, `.v64`, `.n64` or ZIP form. The [revision guide](../README.md#roms-and-disk-images-used) lists the supported inputs. Opening one file selects that game and switches to **Characters**.
+
+To switch among several games, drop a folder or click **Inspector > Settings > Choose games folder...**. KI and KI2 use `kinst.zip` and `kinst2.zip` with each CHD in its matching subfolder or beside the ZIP. Extracted boot and sound ROMs in the root or matching game subfolder also work. Put Gold in the selected folder or its `kigold` subfolder. The viewer remembers the last file, pair or folder. **Reload library** checks that location again.
+
+Without a character catalog, KI Viewer reads the fighter banks into memory and decodes sprites as you view or export them. It leaves the game files and any local library unchanged. Stages, videos, audio and other graphics require a [prepared library](#rebuild). The coverage details below describe a fully prepared library.
 
 ## GLB viewer
 
@@ -103,7 +109,7 @@ The arcade runtime is built from the MIT-licensed source snapshot in `third-part
 
 `python tools/test_arcade_stage_views.py` checks vertical-view capabilities and limits across all 29 stages, sustained playback without height drift, preserved framing on unsupported stages, Sabrewulf's and Helipad's intact/expanded states and camera boundaries, and paused checkpoints. Results and images are written to `work/arcade-stage-view-tests/`.
 
-`./tools/test-ui.ps1` runs the retained camera, expansion, games-folder, and stage-BGM UI checks against a prepared local library. Use `-Check Camera`, `StageFeatures`, `GamesFolder`, or `StageMusic` to choose a check. Test executables and reports stay in ignored local directories.
+`./tools/test-ui.ps1 -Check GameFile` tests opening all three games with the original inputs under `Game/` and the CHD reader, without a library. The `Camera`, `StageFeatures`, `GamesFolder` and `StageMusic` checks also need a prepared library and stage runtimes. Test executables and reports stay in ignored local directories.
 
 ## References
 

@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)).TrimEnd('\', '/')
-if (-not $Destination) { $Destination = Join-Path $root 'release/KI-Viewer-1.0-source.zip' }
+if (-not $Destination) { $Destination = Join-Path $root 'release/KI-Viewer-1.1-source.zip' }
 
 # Use a source allowlist rather than copying the working directory. This also
 # protects a manual ZIP upload, for which .gitignore alone has no effect.

@@ -12,6 +12,7 @@ namespace KIViewer
 {
     public sealed class SpriteFrame
     {
+        internal Func<Bitmap> Decode;
         public string file { get; set; }
         public int width { get; set; }
         public int height { get; set; }
@@ -73,10 +74,16 @@ namespace KIViewer
         public Library(string root) { Root = Path.GetFullPath(root); }
 
         public Asset[] Read(int game) {
-            if (GamesFolder != null && !GamesFolder.Available(game)) return new Asset[0];
+            return Read(game, GamesFolder);
+        }
+
+        internal Asset[] Read(int game, RomFolder source) {
+            if (source != null && !source.Available(game)) return new Asset[0];
             var path = Path.Combine(Root, Sets[game], "catalog.json");
-            if (!File.Exists(path)) return new Asset[0];
-            var entries = Json.Deserialize<Asset[]>(File.ReadAllText(path));
+            var entries = File.Exists(path) ? Json.Deserialize<Asset[]>(File.ReadAllText(path)) : new Asset[0];
+            if (entries == null) throw new IOException("Invalid asset catalog at " + path);
+            if (source != null && !entries.Any(entry => entry.category == "Characters" && entry.frames != null && entry.frames.Length > 0))
+                entries = DirectFighters.Read(source, game).Concat(entries.Where(entry => entry.category != "Characters")).ToArray();
             foreach (var entry in entries) {
                 if (entry.frames == null) entry.frames = new SpriteFrame[0];
                 if (entry.clips == null) entry.clips = new Clip[0];
@@ -103,14 +110,17 @@ namespace KIViewer
     {
         private readonly Dictionary<string, Bitmap> items = new Dictionary<string, Bitmap>();
         private readonly LinkedList<string> recent = new LinkedList<string>();
-        public Bitmap Get(string path) {
+        public Bitmap Get(string path, Func<Bitmap> decode = null) {
             Bitmap bitmap;
             if (items.TryGetValue(path, out bitmap)) {
                 recent.Remove(path);
             } else {
-                using (var stream = File.OpenRead(path))
-                using (var source = Image.FromStream(stream))
-                    bitmap = new Bitmap(source);
+                if (decode != null) bitmap = decode();
+                else {
+                    using (var stream = File.OpenRead(path))
+                    using (var source = Image.FromStream(stream))
+                        bitmap = new Bitmap(source);
+                }
                 items.Add(path, bitmap);
             }
             recent.AddLast(path);

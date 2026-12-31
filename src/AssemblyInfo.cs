@@ -15,6 +15,6 @@ namespace KIViewer
 {
     internal static class ReleaseInfo
     {
-        internal const string Version = "1.0";
+        internal const string Version = "1.1";
     }
 }

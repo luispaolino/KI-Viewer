@@ -1,6 +1,6 @@
 param(
-    [ValidateSet('Camera', 'StageFeatures', 'GamesFolder', 'StageMusic')]
-    [string[]]$Check = @('Camera', 'StageFeatures', 'GamesFolder', 'StageMusic')
+    [ValidateSet('Camera', 'StageFeatures', 'GamesFolder', 'GameFile', 'StageMusic')]
+    [string[]]$Check = @('Camera', 'StageFeatures', 'GamesFolder', 'GameFile', 'StageMusic')
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -11,6 +11,7 @@ $tests = @{
     Camera = @('arcade-camera-ui-check.cs', 'ArcadeCameraUiCheck')
     StageFeatures = @('arcade-stage-features-ui.cs', 'ArcadeStageFeaturesUiCheck')
     GamesFolder = @('games-folder-check.cs', 'GamesFolderCheck')
+    GameFile = @('game-file-check.cs', 'GameFileCheck')
     StageMusic = @('stage-music-ui-check.cs', 'StageMusicUiCheck')
 }
 New-Item -ItemType Directory -Path dist -Force | Out-Null

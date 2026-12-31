@@ -59,7 +59,8 @@ namespace KIViewer
         readonly RowStyle settingsRow = new RowStyle(SizeType.Absolute, 238), propertiesRow = new RowStyle(SizeType.Absolute, 121), playbackRow = new RowStyle(SizeType.Absolute, 125);
         Control assetProperties;
         readonly ComboBox game = Combo(), category = Combo(), resolution = Combo(), audioFilter = Combo();
-        readonly TextBox gamesFolderPath = new TextBox { ReadOnly = true, AccessibleName = "Games folder path" };
+        readonly TextBox gamesFolderPath = new TextBox { ReadOnly = true, AccessibleName = "Game source path" };
+        readonly Button openGameFile = ButtonFor("Open game file...");
         readonly Button chooseGamesFolder = ButtonFor("Choose games folder...");
         readonly ListBox animations = new ListBox();
         readonly TableLayoutPanel animationPanel = Grid(1, 3);
@@ -291,7 +292,7 @@ namespace KIViewer
             settings.Controls.Add(resolution);
             transparency.CheckedChanged += (s, e) => { preview.Checker = transparency.Checked; preview.Invalidate(); };
             settings.Controls.Add(transparency);
-            var folderLabel = LabelFor("Games folder", 9, false, Muted);
+            var folderLabel = LabelFor("Game source", 9, false, Muted);
             folderLabel.Dock = DockStyle.None;
             folderLabel.Size = new Size(209, 21);
             settings.Controls.Add(folderLabel);
@@ -311,9 +312,12 @@ namespace KIViewer
             refresh.Margin = new Padding(0, 0, 0, 4);
             refresh.Width = 209;
             refresh.Click += (s, e) => {
-                if (library.GamesFolder != null) library.GamesFolder = RomFolder.Scan(library.GamesFolder.Root);
-                UpdateGamesFolderPath();
-                Reload();
+                try {
+                    UseWaitCursor = true;
+                    if (library.GamesFolder != null) library.GamesFolder = library.GamesFolder.Rescan();
+                    UpdateGamesFolderPath();
+                    Reload();
+                } finally { UseWaitCursor = false; }
             };
             settings.Controls.Add(refresh);
             return settings;
@@ -321,26 +325,68 @@ namespace KIViewer
 
         void UpdateGamesFolderPath() {
             var folder = library.GamesFolder;
-            gamesFolderPath.Text = folder == null ? RomFolder.DefaultPath(library.Root) : folder.Root;
-            gamesFolderPath.Select(0, 0);
+            gamesFolderPath.Text = folder == null ? RomFolder.DefaultPath(library.Root) : folder.SelectedFile ?? folder.Root;
+            gamesFolderPath.Select(folder != null && folder.SelectedFile != null ? gamesFolderPath.TextLength : 0, 0);
+            gamesFolderPath.ScrollToCaret();
             transportTip.SetToolTip(gamesFolderPath, gamesFolderPath.Text + (folder == null ? "" :
                 "\n" + (folder.Count == 0 ? "No supported games found." : "Found: " + folder.Summary)));
             transportTip.SetToolTip(chooseGamesFolder, "Select the folder containing the game ROMs.\nKI / KI2: ZIP + CHD. Gold: N64 ROM or ZIP.");
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
+            if (keyData == (Keys.Control | Keys.O) && openGameFile.Parent != null) {
+                ChooseGameFile();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        string SourceDirectory {
+            get { return library.GamesFolder == null ? RomFolder.DefaultPath(library.Root) : library.GamesFolder.Root; }
+        }
+
+        void ChooseGameFile() {
+            using (var dialog = new OpenFileDialog {
+                Title = "Open KI / KI2 (ZIP + CHD) or Gold (USA Rev B)",
+                Filter = "Game files|*.zip;*.chd;*.z64;*.v64;*.n64|Arcade ZIP or disk|*.zip;*.chd|Gold cartridge or ZIP|*.z64;*.v64;*.n64;*.zip",
+                RestoreDirectory = true
+            }) {
+                if (Directory.Exists(SourceDirectory)) dialog.InitialDirectory = SourceDirectory;
+                if (dialog.ShowDialog(this) == DialogResult.OK) OpenGame(dialog.FileName);
+            }
+        }
+
+        void OpenGame(string path) {
+            try {
+                UseWaitCursor = true;
+                if (Directory.Exists(path)) { SetGamesFolder(path, true); return; }
+                RomFolder source;
+                try { source = RomFolder.OpenFile(path); }
+                catch (MissingCompanion missing) {
+                    UseWaitCursor = false;
+                    using (var dialog = new OpenFileDialog {
+                        Title = missing.Message, InitialDirectory = Path.GetDirectoryName(path),
+                        Filter = missing.FileName + "|*" + Path.GetExtension(missing.FileName), RestoreDirectory = true
+                    }) {
+                        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                        UseWaitCursor = true;
+                        source = RomFolder.OpenFile(path, dialog.FileName);
+                    }
+                }
+                SetSource(source, true);
+            } catch (Exception error) {
+                status.Text = error is InvalidDataException ? "Could not read this archive. Check the ZIP for damage." : error.Message;
+                MessageBox.Show(this, Path.GetFileName(path) + "\n\n" + status.Text,
+                    "Could not open game", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            } finally { UseWaitCursor = false; }
         }
 
         void ChooseGamesFolder() {
             using (var dialog = new FolderBrowserDialog()) {
                 dialog.Description = "Select the games folder containing your KI / KI2 ROM ZIPs and CHDs, or Killer Instinct Gold ROM.";
                 dialog.ShowNewFolderButton = false;
-                if (Directory.Exists(gamesFolderPath.Text)) dialog.SelectedPath = gamesFolderPath.Text;
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                try {
-                    UseWaitCursor = true;
-                    SetGamesFolder(dialog.SelectedPath, true);
-                } catch (Exception error) {
-                    status.Text = error.Message;
-                    MessageBox.Show(this, error.Message, "Games folder", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                } finally { UseWaitCursor = false; }
+                if (Directory.Exists(SourceDirectory)) dialog.SelectedPath = SourceDirectory;
+                if (dialog.ShowDialog(this) == DialogResult.OK) OpenGame(dialog.SelectedPath);
             }
         }
 
@@ -348,15 +394,27 @@ namespace KIViewer
             var folder = RomFolder.Scan(path);
             if (folder.Count == 0) throw new IOException("No supported games were found in this folder.\n\n" +
                 String.Join("\n", Enumerable.Range(0, Library.Games.Length).Select(i => Library.Games[i] + ": " + folder.Problem(i))));
-            if (persist) folder.Save(RomFolder.SettingsFile);
+            SetSource(folder, persist);
+        }
+
+        internal void SetSource(RomFolder folder, bool persist) {
+            int index = folder.Available(game.SelectedIndex) ? game.SelectedIndex :
+                Enumerable.Range(0, Library.Games.Length).First(folder.Available);
+            // Read before replacing the current selection. A damaged disk or
+            // catalog must not replace a working game or its saved preference.
+            var entries = library.Read(index, folder);
             library.GamesFolder = folder;
             UpdateGamesFolderPath();
-            if (!folder.Available(game.SelectedIndex)) {
-                changing = true;
-                game.SelectedIndex = Enumerable.Range(0, Library.Games.Length).First(folder.Available);
-                changing = false;
+            changing = true;
+            game.SelectedIndex = index;
+            if (folder.SelectedFile != null || !entries.Any(a => a.category == category.Text)) category.SelectedIndex = 0;
+            changing = false;
+            Reload(entries);
+            if (persist) {
+                try { folder.Save(RomFolder.SettingsFile); }
+                catch (IOException) { status.Text = "Game opened, but the location could not be saved."; }
+                catch (UnauthorizedAccessException) { status.Text = "Game opened, but the location could not be saved."; }
             }
-            Reload();
         }
 
         Control BuildWorkspace() {
@@ -367,10 +425,27 @@ namespace KIViewer
             layout.ColumnStyles.Add(animationColumn);
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 247));
 
-            var libraryPanel = Grid(1, 6);
+            var libraryPanel = Grid(1, 7);
             libraryPanel.Margin = new Padding(0, 0, 8, 0);
             libraryPanel.Padding = new Padding(12, 10, 12, 8);
             libraryPanel.BackColor = Surface;
+            libraryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 41));
+            openGameFile.Dock = DockStyle.Fill;
+            openGameFile.Margin = new Padding(0, 0, 0, 8);
+            openGameFile.BackColor = Color.FromArgb(34, 87, 115);
+            openGameFile.AccessibleName = "Open game file";
+            openGameFile.Click += (s, e) => ChooseGameFile();
+            transportTip.SetToolTip(openGameFile, "Open a game file (Ctrl+O) or drop it here.\nKI / KI2: ZIP + CHD. Gold: N64 ROM or ZIP.");
+            libraryPanel.Controls.Add(openGameFile, 0, 0);
+            AllowDrop = true;
+            DragEnter += (s, e) => {
+                var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                e.Effect = files != null && files.Length == 1 ? DragDropEffects.Copy : DragDropEffects.None;
+            };
+            DragDrop += (s, e) => {
+                var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (files != null && files.Length == 1) OpenGame(files[0]);
+            };
             libraryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
             libraryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
             libraryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 43));
@@ -379,12 +454,12 @@ namespace KIViewer
             libraryPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 33));
             game.Margin = category.Margin = new Padding(0, 0, 0, 5);
             game.DropDownWidth = 265;
-            libraryPanel.Controls.Add(game, 0, 0);
-            libraryPanel.Controls.Add(category, 0, 1);
-            libraryPanel.Controls.Add(LabelFor("Library", 14, true, TextColor), 0, 2);
+            libraryPanel.Controls.Add(game, 0, 1);
+            libraryPanel.Controls.Add(category, 0, 2);
+            libraryPanel.Controls.Add(LabelFor("Library", 14, true, TextColor), 0, 3);
             audioFilter.Margin = new Padding(0, 2, 0, 5);
             audioFilter.DropDownWidth = 265;
-            libraryPanel.Controls.Add(audioFilter, 0, 3);
+            libraryPanel.Controls.Add(audioFilter, 0, 4);
             list.Dock = DockStyle.Fill;
             list.BorderStyle = BorderStyle.None;
             list.IntegralHeight = false;
@@ -401,8 +476,8 @@ namespace KIViewer
                 TextRenderer.DrawText(e.Graphics, list.Items[e.Index].ToString(), Font, bounds,
                     active ? Preview.Accent : TextColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             };
-            libraryPanel.Controls.Add(list, 0, 4);
-            libraryPanel.Controls.Add(count, 0, 5);
+            libraryPanel.Controls.Add(list, 0, 5);
+            libraryPanel.Controls.Add(count, 0, 6);
             layout.Controls.Add(libraryPanel, 0, 0);
 
             var center = Grid(1, 4);
@@ -571,17 +646,25 @@ namespace KIViewer
             return bar;
         }
 
-        void Reload() {
+        bool direct;
+        string loadError;
+
+        void Reload(Asset[] loaded = null) {
+            images.Dispose();
+            loadError = null;
+            direct = false;
             gameIndex = game.SelectedIndex;
             categoryIndex = category.SelectedIndex;
             try {
-                catalog = library.Read(gameIndex);
+                catalog = loaded ?? library.Read(gameIndex);
+                direct = catalog.Any(a => a.frames.Length > 0 && a.frames[0].Decode != null);
                 status.Text = library.GamesFolder != null && !library.GamesFolder.Available(gameIndex)
                     ? Library.Games[gameIndex] + ": " + library.GamesFolder.Problem(gameIndex)
+                    : direct ? Library.Games[gameIndex] + "  ·  Characters loaded directly from game files"
                     : catalog.Length + " assets in " + Library.Games[gameIndex];
             } catch (Exception ex) {
                 catalog = new Asset[0];
-                status.Text = ex.Message;
+                loadError = status.Text = ex.Message;
             }
             RefreshAudioFilters();
             RefreshList(null);
@@ -790,15 +873,21 @@ namespace KIViewer
             preview.Selected = frame;
             preview.ShowSheet = sheetView;
             preview.Clip = sequence ? clip : null;
-            preview.MessageTitle = hasAudio ? selected.name : catalog.Length == 0 ? "Library unavailable" : "No assets to display";
+            preview.MessageTitle = hasAudio ? selected.name : loadError != null ? "Could not load game" :
+                catalog.Length == 0 ? "Open a game" : direct ? "This category needs a prepared library" : "No assets to display";
             preview.MessageBody = hasAudio ? "ROM audio  ·  PCM WAV" :
-                catalog.Length == 0 ? "Prepare the game asset library and choose Reload library in the inspector." :
+                loadError != null ? loadError :
+                catalog.Length == 0 ? "Choose Open game file (Ctrl+O) or drop a file here.\nKI / KI2 require a ROM ZIP and CHD. Gold accepts an N64 ROM or ZIP.\n\n" +
+                    (library.GamesFolder == null || (library.GamesFolder.Count == 0 && library.GamesFolder.SelectedFile == null &&
+                        library.GamesFolder.Root == RomFolder.DefaultPath(library.Root)) ? "" : library.GamesFolder.Problem(gameIndex)) :
+                direct ? "Choose Characters to browse sprites and animations. For other categories, prepare the asset library and click Reload library." :
                 "This category has no decoded assets for the selected game.";
             preview.Invalidate();
         }
 
         Bitmap ImageAt(int index) {
-            return images.Get(library.FilePath(gameIndex, selected.frames[index].file));
+            var sprite = selected.frames[index];
+            return images.Get(library.FilePath(gameIndex, sprite.file), sprite.Decode);
         }
 
         void ShowSpriteExports(int index, Point location) {

@@ -18,6 +18,9 @@ if ($LASTEXITCODE) { throw "GLB viewer launcher build failed ($LASTEXITCODE)" }
 Copy-Item -LiteralPath glb-viewer/GLBViewer.html -Destination dist/GLBViewer.html -Force
 New-Item -ItemType Directory dist/runtime/licenses -Force | Out-Null
 Copy-Item -LiteralPath glb-viewer/THREE-LICENSE.txt -Destination dist/runtime/licenses/three-LICENSE.txt -Force
+if (Test-Path -LiteralPath 'dist/runtime/ki_chd.dll') {
+    Copy-Item -LiteralPath 'third-party/libchdr/NOTICE.txt' -Destination 'dist/runtime/licenses/libchdr-NOTICE.txt' -Force
+}
 if (Test-Path -LiteralPath 'dist/runtime/parallel_n64_libretro.dll') {
     New-Item -ItemType Directory 'dist/runtime/licenses' -Force | Out-Null
     Get-ChildItem -LiteralPath 'third-party/parallel-n64' -File | ForEach-Object {

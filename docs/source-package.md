@@ -18,9 +18,20 @@ offline GLB viewer HTML. No ROM, original icon, Node installation, or prepared
 library is needed to compile. The GLB viewer can open exported models without
 game files.
 
-The KI asset browser requires a local `library/` prepared from the supported
-game revisions. The inspector's folder picker detects ROM availability; it
-does not extract a new library automatically. See the README's import commands.
+Gold character browsing is built in. For direct KI and KI2 character browsing,
+copy `runtime/ki_chd.dll` from the Windows package into `dist/runtime/` or run
+the following in a shell with MinGW-w64, curl, tar and sha256sum, such as WSL.
+
+```sh
+sh tools/build_chd.sh
+```
+
+The script downloads the pinned libchdr source into `work/`, checks its SHA-256
+and builds the x64 DLL. Run `./build.ps1` again to copy the runtime notice.
+Users of the Windows ZIP only need to extract it in full.
+
+Stages, videos, audio and other graphics require a local `library/` prepared
+from the supported game revisions. See the [import commands](usage.md#rebuild).
 Some captured arcade menus, videos, and live-stage preparation paths also need
 locally generated traces/checkpoints. Those private preparation inputs are not
 part of the source package.
@@ -62,7 +73,7 @@ local original-title icon can be retained without publishing game artwork.
 ./tools/export-source.ps1
 ```
 
-The second command writes `release/KI-Viewer-1.0-source.zip`. It includes only
+The second command writes `release/KI-Viewer-1.1-source.zip`. It includes only
 allowlisted source/document files, three reviewed README illustrations and the
 standalone GLB HTML without embedded title-sprite branding, plus a
 `SOURCE-MANIFEST.sha256` entry. It rejects unexpected binary headers, linked
@@ -72,7 +83,7 @@ do not apply to a file-browser upload.
 
 ## Prepare the downloadable viewers
 
-With the stage runtime DLLs already in `dist/runtime/`, run:
+With the CHD reader and both stage runtime DLLs in `dist/runtime/`, run:
 
 ```powershell
 ./tools/package-release.ps1
@@ -81,7 +92,7 @@ With the stage runtime DLLs already in `dist/runtime/`, run:
 This builds both Windows launchers, creates the Windows viewer ZIP and the
 standalone GLB viewer ZIP, refreshes the source ZIP and writes
 `release/SHA256SUMS.txt`. The Windows ZIP includes **KIViewer.exe**,
-**GLBViewer.exe**, **GLBViewer.html**, both stage runtime DLLs, instructions and
+**GLBViewer.exe**, **GLBViewer.html**, the CHD reader, both stage runtime DLLs, instructions and
 component notices. The standalone GLB ZIP contains its HTML, optional Windows
 launcher, instructions and Three.js notice, without game/runtime inputs.
 
@@ -95,6 +106,8 @@ and the source packager for the README. Other game media, ROMs and decoded
 asset collections stay excluded. The complete GLB source and prebuilt HTML
 are included in every source export under `glb-viewer/`.
 
+With the original games in `Game/` and the CHD reader, run
+`./tools/test-ui.ps1 -Check GameFile` to check direct file loading without a library.
 With a prepared local library and runtime DLLs, `./build.ps1 -Test` runs the
 viewer smoke test. `./tools/test-ui.ps1` runs the retained camera, expansion,
 ROM-folder and stage-music UI checks. Their generated reports stay in `work/`.

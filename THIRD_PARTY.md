@@ -8,6 +8,7 @@ illustrations is not covered by the component licenses below.
 
 | Component | Included material | License / notices |
 | --- | --- | --- |
+| [libchdr](https://github.com/rtissera/libchdr/tree/72db197125ab29f1ef3bec4066884ec0e10851c8) | Read-only arcade disk support in `ki_chd.dll`. The build script fetches a pinned source archive. | [libchdr and bundled codec notices](third-party/libchdr/NOTICE.txt) |
 | [UltraCombo](https://github.com/thefixinhixon/UltraCombo) | Arcade interpreter/device source snapshot, including KI Viewer hooks | [MIT license](third-party/ultracombo/LICENSE) and [snapshot notes](third-party/ultracombo/README.viewer.md) |
 | [ParaLLEl N64](https://github.com/libretro/parallel-n64/tree/9846ba3) | Notices for the separately supplied Gold runtime; no DLL in source export | [Runtime source/version notice](third-party/parallel-n64/NOTICE.txt) and component license texts in the same directory |
 | [DCS Explorer](https://github.com/mjrgh/DCSExplorer) | KI sound-ROM label patch; decoder executable is local only | [BSD 3-Clause notice](third-party/dcsexplorer/DCSExplorer-LICENSE.txt) and [patch](third-party/dcsexplorer/dcsexplorer-ki.patch) |
