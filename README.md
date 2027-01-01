@@ -1,7 +1,7 @@
-# KI Viewer
+# KI Viewer 1.1
 
 <p align="center">
-  <a href="https://youtu.be/SRAsWpbUQXw"><img src="docs/images/ki-viewer-banner.jpg" width="920" alt="KI Viewer 1.0 — Killer Instinct, Killer Instinct 2 and Killer Instinct Gold"></a>
+  <a href="https://youtu.be/SRAsWpbUQXw"><img src="docs/images/ki-viewer-banner.jpg" width="920" alt="KI Viewer — Killer Instinct, Killer Instinct 2 and Killer Instinct Gold"></a>
 </p>
 
 <p align="center">
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/luispaolino/KI-Viewer/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-31a9d6?style=for-the-badge&amp;logo=windows11&amp;logoColor=white" alt="Download for Windows x64"></a>
-  <img src="https://img.shields.io/badge/Version-1.0-e9b64b?style=for-the-badge" alt="Version 1.0">
+  <a href="https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows_x64-31a9d6?style=for-the-badge&amp;logo=windows11&amp;logoColor=white" alt="Download KI Viewer 1.1 for Windows x64"></a>
+  <img src="https://img.shields.io/badge/Version-1.1-e9b64b?style=for-the-badge" alt="Version 1.1">
   <a href="#included-glb-viewer"><img src="https://img.shields.io/badge/GLB_Viewer-Included-68ccae?style=for-the-badge" alt="Standalone GLB viewer included"></a>
 </p>
 
@@ -25,7 +25,17 @@
   <a href="https://github.com/luispaolino/KI-Viewer/issues">Feedback</a>
 </p>
 
-**KI Viewer** is a Windows asset browser for **Killer Instinct**, **Killer Instinct 2** and **Killer Instinct Gold**, developed by **RatonMalo**. Browse character sheets, play animations, explore stages, listen to their music and export your favorite graphics. A separate offline **GLB Viewer** is included for inspecting exported models and animations.
+**KI Viewer** is a Windows asset browser for **Killer Instinct**, **Killer Instinct 2** and **Killer Instinct Gold**, developed by **RatonMalo**. Version 1.1 opens your game files directly so you can browse character sheets, play animations and export sprites without setting up a library.
+
+**[Download KI Viewer 1.1 for Windows x64](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip)** · [Release notes](https://github.com/luispaolino/KI-Viewer/releases/tag/v1.1.0) · [Quick start](#quick-start)
+
+## What's new in 1.1
+
+**If your Library was empty in 1.0**, extract the full 1.1 ZIP into a new folder and run **KIViewer.exe**. Click **Open game file...**, press **Ctrl+O**, or drag a game file into the viewer. All 11 fighters per game are available under **Characters** without Python or a separate disk extraction step.
+
+For KI and KI2 you can open either the ROM ZIP or the CHD. If the viewer can't find the other file, it asks you to locate it. Gold opens from a cartridge ROM or ZIP. The viewer remembers your selection. [See the steps for each game](#quick-start).
+
+Stages, videos, audio and other graphics still use a [prepared asset library](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/usage.md#rebuild). Existing libraries continue to work.
 
 ## Preview
 
@@ -39,32 +49,42 @@
 
 ## Downloads
 
-Get the packages from [GitHub Releases](https://github.com/luispaolino/KI-Viewer/releases).
+Choose the **Windows x64** ZIP to run KI Viewer. It includes both viewers and all three runtime DLLs. The source ZIP is for [building the app](#build-from-source).
 
 | Package | Includes |
 | --- | --- |
-| [KI Viewer — Windows x64](https://github.com/luispaolino/KI-Viewer/releases/latest/download/KI-Viewer-1.0-Windows-x64.zip) | KI Viewer, the GLB viewer, stage runtime DLLs and third-party notices |
-| [Standalone GLB Viewer](https://github.com/luispaolino/KI-Viewer/releases/latest/download/KI-GLB-Viewer-1.0.zip) | Offline HTML viewer, optional Windows launcher and Three.js license; no game files needed |
-| [Source code](https://github.com/luispaolino/KI-Viewer/releases/latest/download/KI-Viewer-1.0-source.zip) | Viewer and importer source, prebuilt GLB HTML, documentation and third-party source/notices |
+| [KI Viewer 1.1 — Windows x64](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip) | KI Viewer, GLB viewer, arcade disk reader, stage runtimes and third-party notices |
+| [Standalone GLB Viewer](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-GLB-Viewer-1.1.zip) | Offline HTML viewer, optional Windows launcher and Three.js license |
+| [Source code](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-source.zip) | Viewer and importer source, prebuilt GLB HTML, documentation and third-party notices |
 
-**The Windows package includes both viewers.** You do not need the standalone GLB download as well. SHA-256 checksums accompany the release packages.
+You can verify the three ZIPs with the [SHA-256 checksums](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/SHA256SUMS.txt).
 
 ROMs, CHDs, extracted game libraries and stage checkpoints are not included. The screenshots above are documentation previews.
 
 ## Quick start
 
-1. Extract the **KI Viewer — Windows x64** ZIP into its own folder. Keep the executables, `GLBViewer.html` and `runtime/` together.
-2. Prepare your local asset library from your own supported games using the [asset setup instructions](docs/usage.md#rebuild). Put `library/` beside `KIViewer.exe`, or launch with `KIViewer.exe --library <folder>`.
-3. Run **KIViewer.exe**. In **Inspector → Settings → Choose games folder...**, choose the folder containing your ROMs. The viewer remembers this location.
-4. Choose a game and an asset category above **Library**, then select an entry to explore it.
+1. Extract the entire Windows x64 ZIP into its own folder. Keep `runtime/` beside **KIViewer.exe**.
+2. Run **KIViewer.exe** and click **Open game file...** in the upper left, press **Ctrl+O**, or drop one of your own files onto the viewer.
+3. Choose the file for your game below. For arcade games, select the matching second file if prompted.
+4. Select a fighter under **Characters** and click an animation to play it. Right-click a sprite to export it.
 
-The folder picker detects which games are available; **it does not extract the asset library automatically**. Some capture-based preparation steps require local traces or checkpoints. See the [build and preparation notes](docs/source-package.md) before setting up a fresh checkout.
+| Game | File to open | What you need |
+| --- | --- | --- |
+| Killer Instinct | `kinst.zip` or `kinst.chd` | Both files, with boot v1.5d and sound ROMs in the ZIP |
+| Killer Instinct 2 | `kinst2.zip` or `kinst2.chd` | Both files, with boot v1.4 and sound ROMs in the ZIP |
+| Killer Instinct Gold | `.z64`, `.v64`, `.n64` or a ZIP containing the ROM | USA Rev B cartridge |
 
-**If the app opens but the Library stays empty after Reload:** the Windows ZIP does not include or automatically create `library/`. Recognized ROMs by themselves are not enough to display assets in version 1.0. A missing or incomplete prepared library can produce an empty list even when the ROM version is correct. If the games folder is rejected instead, check the [exact ROM revisions and layout](#roms-and-disk-images-used) below, including both the arcade ROM ZIP and its CHD.
+**Opening several games** — Drop a folder or use **Inspector → Settings → Choose games folder...**. Follow the [folder layout and revision guide](#roms-and-disk-images-used), then switch games above **Library**. **Reload library** checks the saved file or folder again.
+
+**If a game won't open** — Check the [supported revisions](#roms-and-disk-images-used). For arcade games, keep `runtime/ki_chd.dll` in the extracted viewer folder and keep the CHD outside the ROM ZIP. If you see no **Open game file...** button, check that you launched version 1.1.
+
+**To browse additional categories** — Put your prepared `library/` beside `KIViewer.exe` or launch with `KIViewer.exe --library <folder>`. Click **Reload library** after preparation. Some captures need local traces or checkpoints. See [asset setup](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/usage.md#rebuild) and [build notes](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/source-package.md).
 
 For the standalone GLB viewer, open **GLBViewer.html** in a modern browser or run **GLBViewer.exe** on Windows, then drop a `.glb` into the viewer. It runs locally without ROMs, an asset library or a server.
 
 ## Features
+
+Characters and animations work directly from the supported games. The sections on stages, music, videos and other graphics describe a fully prepared library.
 
 ### Characters and animations
 
@@ -83,7 +103,7 @@ For the standalone GLB viewer, open **GLBViewer.html** in a modern browser or ru
 - Enable **Play stage BGM** in the inspector to loop the selected stage's theme. Music follows stage selection and continues during visual pause.
 - Save stage PNGs. Export **Gold stages as GLB** with embedded textures, baked lighting and a recorded animation clip.
 
-KI and KI2 stage artwork is pre-rendered raster scenery, so it does not export as original 3D geometry. Gold GLB exports retain a sampled animation; the sky and some rendering effects can look different after free-camera rotation. See [Gold stage details](docs/gold-stages.md).
+KI and KI2 stage artwork is pre-rendered raster scenery, so it does not export as original 3D geometry. Gold GLB exports retain a sampled animation; the sky and some rendering effects can look different after free-camera rotation. See [Gold stage details](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/gold-stages.md).
 
 ### Videos, audio and other graphics
 
@@ -121,7 +141,7 @@ The viewer works offline and does not upload your files. It accepts self-contain
 | Killer Instinct 2 | 11 | 13 | Original animated raster scenery |
 | Killer Instinct Gold | 11 | 13 | Original 3D geometry and effects |
 
-Arcade preparation uses the supported KI/KI2 boot and disk revisions. Gold uses **USA Rev B**, including `.z64`, `.v64` and `.n64` byte orders or a ZIP containing the ROM. [Source layouts and import commands](docs/usage.md#rebuild) describe the expected files.
+Arcade preparation uses the supported KI/KI2 boot and disk revisions. Gold uses **USA Rev B**, including `.z64`, `.v64` and `.n64` byte orders or a ZIP containing the ROM. [Source layouts and import commands](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/usage.md#rebuild) describe the expected files.
 
 ## ROMs and disk images used
 
@@ -173,12 +193,13 @@ For uncompressed boot ROMs or the exact Gold `.n64` file above, PowerShell can c
 
 </details>
 
-These names, sizes and hashes identify the source inputs; they do not provide the missing asset library. ROMs, disks and the prepared library are not distributed with the project.
+ROMs, disks and the prepared library are not distributed with the project.
 
 ## Controls
 
 | View | Action |
 | --- | --- |
+| KI Viewer | **Ctrl+O** opens a game file. Drop a file or folder to open it. |
 | Character sheet | Mouse wheel: zoom; middle/right drag: pan; right-click: export menu |
 | Animation list | Click or **↑ / ↓**: select and play |
 | KI / KI2 stage | Left drag: scroll; **Home / End**: ends; **← / →**: smaller steps |
@@ -191,16 +212,20 @@ These names, sizes and hashes identify the source inputs; they do not provide th
 
 - **KI Viewer:** Windows x64 and .NET Framework 4.x. Gold's stage renderer needs an OpenGL-capable graphics driver.
 - **GLB Viewer:** a modern browser with WebGL 2. The optional launcher is for Windows.
-- **Game browsing:** your supported original ROMs/disks and a locally prepared asset library.
-- Python, Pillow and the preparation tools are needed for importing assets, not for opening an already prepared library.
+- **Characters and animations** require your supported original game files. The Windows package includes the arcade CHD reader.
+- **Other categories** require a locally prepared library. The separate import tools use Python and Pillow.
 
 ## Build from source
+
+Use the [1.1 source ZIP](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-source.zip) or check out [v1.1.0](https://github.com/luispaolino/KI-Viewer/tree/v1.1.0) to build this release. The default branch still contains the 1.0 application code.
 
 ```powershell
 ./build.ps1
 ```
 
 This builds both Windows launchers and copies the prebuilt offline GLB viewer. A normal build does not need Node or game files.
+
+For direct arcade loading, copy `runtime/ki_chd.dll` from the 1.1 Windows package into `dist/runtime/` or run `sh tools/build_chd.sh` with MinGW-w64, then rerun `./build.ps1`. See the [native build instructions](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/source-package.md). Gold's cartridge reader is built into the viewer.
 
 To change and rebuild the browser viewer:
 
@@ -209,16 +234,16 @@ npm install --prefix glb-viewer
 npm run build --prefix glb-viewer
 ```
 
-See [source setup, tests and packaging](docs/source-package.md) for the native stage runtimes, asset preparation and release commands. The longer [usage and technical reference](docs/usage.md) retains the detailed export, coverage and rebuilding notes.
+See [source setup, tests and packaging](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/source-package.md) for the native stage runtimes, asset preparation and release commands. The longer [usage and technical reference](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/usage.md) retains the detailed export, coverage and rebuilding notes.
 
 ## Release notes
 
-**Version 1.0** includes all three game libraries, sprite and animation exports, stage camera controls, stage BGM, the games-folder picker, Gold GLB export and the standalone offline GLB viewer. See [release notes](docs/release-notes.md) for package contents and current limits.
+**Version 1.1** adds direct character browsing from game files, drag and drop, and remembered arcade file pairs. See [release notes](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/docs/release-notes.md) for package contents and current limits.
 
 ## Credits and feedback
 
 **Developed by RatonMalo.**
 
-The arcade stage runtime builds on UltraCombo. Gold uses the ParaLLEl N64 libretro core; the standalone GLB viewer uses Three.js. DCS Explorer and Pillow support local asset preparation. Component sources and license notices are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+The arcade stage runtime builds on UltraCombo. Gold uses the ParaLLEl N64 libretro core; the standalone GLB viewer uses Three.js. DCS Explorer and Pillow support local asset preparation. Component sources and license notices are listed in [THIRD_PARTY.md](https://github.com/luispaolino/KI-Viewer/blob/v1.1.0/THIRD_PARTY.md).
 
 Found a missing graphic or a preview problem? [Open an issue](https://github.com/luispaolino/KI-Viewer/issues) with the game, asset name, steps to reproduce and a screenshot.
