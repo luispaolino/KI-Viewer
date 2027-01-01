@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/luispaolino/KI-Viewer/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-31a9d6?style=for-the-badge&amp;logo=windows11&amp;logoColor=white" alt="Download for Windows x64"></a>
+  <a href="https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows_x64-31a9d6?style=for-the-badge&amp;logo=windows11&amp;logoColor=white" alt="Download KI Viewer 1.1 for Windows x64"></a>
   <img src="https://img.shields.io/badge/Version-1.1-e9b64b?style=for-the-badge" alt="Version 1.1">
   <a href="#included-glb-viewer"><img src="https://img.shields.io/badge/GLB_Viewer-Included-68ccae?style=for-the-badge" alt="Standalone GLB viewer included"></a>
 </p>
@@ -25,11 +25,13 @@
   <a href="https://github.com/luispaolino/KI-Viewer/issues">Feedback</a>
 </p>
 
-**KI Viewer** is a Windows asset browser for **Killer Instinct**, **Killer Instinct 2** and **Killer Instinct Gold**, developed by **RatonMalo**. Browse character sheets, play animations, explore stages, listen to their music and export your favorite graphics. A separate offline **GLB Viewer** is included for inspecting exported models and animations.
+**KI Viewer** is a Windows asset browser for **Killer Instinct**, **Killer Instinct 2** and **Killer Instinct Gold**, developed by **RatonMalo**. Version 1.1 opens your game files directly so you can browse character sheets, play animations and export sprites without setting up a library.
+
+**[Download KI Viewer 1.1 for Windows x64](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip)** · [Release notes](https://github.com/luispaolino/KI-Viewer/releases/tag/v1.1.0) · [Quick start](#quick-start)
 
 ## What's new in 1.1
 
-**Open your game and start browsing characters immediately.** Click **Open game file...**, press **Ctrl+O**, or drag a file into KI Viewer. Version 1.1 reads all 11 fighters per game directly from your files. Character sheets, animation playback and sprite exports work without a prepared `library/`, Python or a separate disk extraction step.
+**If your Library was empty in 1.0**, extract the full 1.1 ZIP into a new folder and run **KIViewer.exe**. Click **Open game file...**, press **Ctrl+O**, or drag a game file into the viewer. All 11 fighters per game are available under **Characters** without Python or a separate disk extraction step.
 
 For KI and KI2 you can open either the ROM ZIP or the CHD. If the viewer can't find the other file, it asks you to locate it. Gold opens from a cartridge ROM or ZIP. The viewer remembers your selection. [See the steps for each game](#quick-start).
 
@@ -47,15 +49,15 @@ Stages, videos, audio and other graphics still use a [prepared asset library](do
 
 ## Downloads
 
-Check [GitHub Releases](https://github.com/luispaolino/KI-Viewer/releases) for the Windows packages. Look for **1.1** in the filename. The older 1.0 download requires a prepared library for every category. You can also [build this branch](#build-from-source).
+Choose the **Windows x64** ZIP to run KI Viewer. It includes both viewers and all three runtime DLLs. The source ZIP is for [building the app](#build-from-source).
 
 | Package | Includes |
 | --- | --- |
-| `KI-Viewer-1.1-Windows-x64.zip` | KI Viewer, GLB viewer, arcade disk reader, stage runtimes and third-party notices |
-| `KI-GLB-Viewer-1.1.zip` | Offline HTML viewer, optional Windows launcher and Three.js license |
-| `KI-Viewer-1.1-source.zip` | Viewer and importer source, prebuilt GLB HTML, documentation and third-party notices |
+| [KI Viewer 1.1 — Windows x64](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-Windows-x64.zip) | KI Viewer, GLB viewer, arcade disk reader, stage runtimes and third-party notices |
+| [Standalone GLB Viewer](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-GLB-Viewer-1.1.zip) | Offline HTML viewer, optional Windows launcher and Three.js license |
+| [Source code](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/KI-Viewer-1.1-source.zip) | Viewer and importer source, prebuilt GLB HTML, documentation and third-party notices |
 
-**The Windows package includes both viewers.** You do not need the standalone GLB download as well. SHA-256 checksums accompany the release packages.
+You can verify the three ZIPs with the [SHA-256 checksums](https://github.com/luispaolino/KI-Viewer/releases/download/v1.1.0/SHA256SUMS.txt).
 
 ROMs, CHDs, extracted game libraries and stage checkpoints are not included. The screenshots above are documentation previews.
 
